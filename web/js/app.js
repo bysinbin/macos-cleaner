@@ -478,12 +478,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function initDialogPolyfills() {
   document.querySelectorAll('dialog.custom-dialog').forEach(dlg => {
-    const origShow = dlg.showModal ? dlg.showModal.bind(dlg) : null;
     dlg.showModal = function() {
       this.classList.add('modal-visible');
       this.style.display = 'flex';
       this.setAttribute('open', '');
-      try { if (origShow) origShow(); } catch (e) {}
     };
     dlg.close = function() {
       this.classList.remove('modal-visible');
@@ -4671,6 +4669,15 @@ function initFDA() {
       }
       if (stepsBox) {
         stepsBox.style.display = 'block';
+        const appPathHtml = (fdaStatusData && fdaStatusData.appPath)
+          ? `<div style="margin-top:8px; padding:6px 8px; background:rgba(0,0,0,0.3); border-radius:6px; font-family:monospace; font-size:0.78rem; color:#93c5fd; word-break:break-all;">Çalışan uygulama: ${escapeHtml(fdaStatusData.appPath)}</div>`
+          : '';
+        stepsBox.innerHTML =
+          '<strong style="color: var(--text-normal); display: block; margin-bottom: 6px;">İzin Adımları:</strong>' +
+          '1. Aşağıdaki <b>"Sistem Ayarlarını Aç"</b> butonuna tıklayın.<br/>' +
+          '2. Açılan <b>Gizlilik ve Güvenlik &gt; Tam Disk Erişimi</b> listesinde <b>DiskCleaner</b>\'ı açın (zaten açıksa kapatıp tekrar açın veya <b>+</b> ile ekleyin).<br/>' +
+          '3. İzni verdikten sonra <b>"Yeniden Kontrol Et"</b> butonuna basın.' +
+          appPathHtml;
       }
       if (btnCloseFooter) {
         btnCloseFooter.className = 'btn btn-secondary';

@@ -15,6 +15,7 @@ type PermissionStatus struct {
 	SettingsURL       string            `json:"settingsUrl"`
 	Platform          string            `json:"platform"`
 	UserHome          string            `json:"userHome"`
+	AppPath           string            `json:"appPath,omitempty"`
 	Diagnostics       map[string]string `json:"diagnostics,omitempty"`
 }
 
@@ -108,6 +109,15 @@ func GetSystemPermissions() PermissionStatus {
 	home, _ := os.UserHomeDir()
 	diag := ProbeFDADiagnostics()
 
+	appPath := ""
+	if exe, err := os.Executable(); err == nil {
+		if idx := strings.Index(exe, ".app/"); idx != -1 {
+			appPath = exe[:idx+4]
+		} else {
+			appPath = exe
+		}
+	}
+
 	msg := "Tam Disk Erişimi (FDA) etkin. Sistem ve korumalı dizinler eksiksiz taranabilir."
 	if !fda {
 		msg = "Tam Disk Erişimi (FDA) eksik. Safari, Mail, Mesajlar ve Time Machine dizinlerini tam taramak için Sistem Ayarları'ndan izin verilmesi önerilir."
@@ -119,6 +129,7 @@ func GetSystemPermissions() PermissionStatus {
 		SettingsURL:       "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles",
 		Platform:          "darwin",
 		UserHome:          home,
+		AppPath:           appPath,
 		Diagnostics:       diag,
 	}
 }

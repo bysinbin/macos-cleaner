@@ -84,21 +84,28 @@ echo "-> Signing macOS App bundle with ad-hoc signature for TCC / Full Disk Acce
 xattr -cr "$APP_DIR"
 codesign --force --deep --sign - "$APP_DIR"
 
-if [ -d "/Applications" ]; then
-    echo "-> Installing to /Applications/DiskCleaner.app..."
-    rm -rf "/Applications/DiskCleaner.app"
-    cp -R "$APP_DIR" "/Applications/DiskCleaner.app"
-    xattr -cr "/Applications/DiskCleaner.app"
-    codesign --force --deep --sign - "/Applications/DiskCleaner.app"
-    echo "-> /Applications/DiskCleaner.app successfully updated and signed."
-fi
-
 echo "-> Packaging distribution archives..."
 cd "$BUILD_DIR"
 zip -r -q "DiskCleaner-${VERSION}-macos-app.zip" "DiskCleaner.app"
 tar -czf "disk-cleaner-${VERSION}-darwin-universal.tar.gz" "disk-cleaner"
 tar -czf "disk-cleaner-${VERSION}-darwin-arm64.tar.gz" -C "$BUILD_DIR" "disk-cleaner-arm64"
 tar -czf "disk-cleaner-${VERSION}-darwin-amd64.tar.gz" -C "$BUILD_DIR" "disk-cleaner-amd64"
+
+if [ -d "/Applications" ]; then
+    LSREG="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister"
+    echo "-> Installing to /Applications/DiskCleaner.app..."
+    if [ -x "$LSREG" ]; then
+        "$LSREG" -u "$APP_DIR" >/dev/null 2>&1 || true
+    fi
+    rm -rf "/Applications/DiskCleaner.app"
+    mv "$APP_DIR" "/Applications/DiskCleaner.app"
+    xattr -cr "/Applications/DiskCleaner.app"
+    codesign --force --deep --sign - "/Applications/DiskCleaner.app"
+    if [ -x "$LSREG" ]; then
+        "$LSREG" -f "/Applications/DiskCleaner.app" >/dev/null 2>&1 || true
+    fi
+    echo "-> /Applications/DiskCleaner.app successfully updated, signed, and registered (duplicate build bundle removed)."
+fi
 
 # Generate SHA256 checksums
 shasum -a 256 *.zip *.tar.gz > "checksums.txt"

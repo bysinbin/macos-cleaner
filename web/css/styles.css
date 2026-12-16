@@ -1223,7 +1223,8 @@ dialog.custom-dialog:not([open]):not(.modal-visible) {
   pointer-events: auto !important;
 }
 
-.custom-dialog .dialog-header {
+.custom-dialog .dialog-header,
+.custom-modal-overlay .dialog-header {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1232,7 +1233,8 @@ dialog.custom-dialog:not([open]):not(.modal-visible) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-.custom-dialog .btn-close {
+.custom-dialog .btn-close,
+.custom-modal-overlay .btn-close {
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #94a3b8 !important;
@@ -1248,7 +1250,8 @@ dialog.custom-dialog:not([open]):not(.modal-visible) {
   line-height: 1 !important;
 }
 
-.custom-dialog .btn-close:hover {
+.custom-dialog .btn-close:hover,
+.custom-modal-overlay .btn-close:hover {
   background: rgba(239, 68, 68, 0.2) !important;
   color: #ef4444 !important;
   border-color: rgba(239, 68, 68, 0.4) !important;
